@@ -1,0 +1,116 @@
+{
+  "info": {
+    "_postman_id": "3da2fa24-7b83-4dd9-81a1-20d20a1a1a20",
+    "name": "DIIAI-20 - Python API Connected to Ollama",
+    "description": "Import this collection to test the status endpoint, local model generation, and blank-prompt validation. Set base_url to your API URL.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET - API and Ollama Status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health",
+        "description": "Returns API status and whether Ollama and the configured model are available. HTTP 200 means the API is running; inspect ollama.status for Ollama availability."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status endpoint returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Response identifies the API service', function () { pm.expect(body.service).to.eql('python-ollama-api'); });",
+              "pm.test('Response contains Ollama status details', function () { pm.expect(body.ollama).to.have.property('status'); pm.expect(body.ollama).to.have.property('model_available'); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "2. POST - Generate Model Response",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/generate",
+        "description": "Sends the prompt to the configured Ollama model and returns the generated text as JSON.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Explain artificial intelligence in simple words.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Generation returns HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const body = pm.response.json();",
+              "pm.test('Response contains generated text', function () { pm.expect(body.response).to.be.a('string').and.not.empty; });",
+              "pm.test('Response identifies the model', function () { pm.expect(body.model).to.be.a('string').and.not.empty; });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "3. POST - Reject Empty Prompt (Validation Test)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{base_url}}/generate",
+        "description": "Intentionally sends a blank prompt. Expected HTTP status: 422.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"   \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Blank prompt is rejected with HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

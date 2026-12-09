@@ -1,0 +1,22 @@
+$kind: http-request
+description: Sends the prompt to the configured Ollama model and returns the generated text as JSON.
+url: "{{base_url}}/generate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+        "prompt": "Explain the difference between AI and Machine Learning with examples.",
+        "model": "llama3.2:1b"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Generation returns HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Response contains generated text', function () { pm.expect(body.response).to.be.a('string').and.not.empty; });
+      pm.test('Response identifies the model', function () { pm.expect(body.model).to.be.a('string').and.not.empty; });
+    language: text/javascript
+order: 2000

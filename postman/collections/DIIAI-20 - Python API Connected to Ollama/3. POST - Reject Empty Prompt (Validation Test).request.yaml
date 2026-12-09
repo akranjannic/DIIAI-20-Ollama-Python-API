@@ -1,0 +1,17 @@
+$kind: http-request
+description: "Intentionally sends a blank prompt. Expected HTTP status: 422."
+url: "{{base_url}}/generate"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "prompt": "   "
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Blank prompt is rejected with HTTP 422', function () { pm.response.to.have.status(422); });
+    language: text/javascript
+order: 3000

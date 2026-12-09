@@ -1,0 +1,13 @@
+$kind: http-request
+description: Returns API status and whether Ollama and the configured model are available. HTTP 200 means the API is running; inspect ollama.status for Ollama availability.
+url: "{{base_url}}/health"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status endpoint returns HTTP 200', function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      pm.test('Response identifies the API service', function () { pm.expect(body.service).to.eql('python-ollama-api'); });
+      pm.test('Response contains Ollama status details', function () { pm.expect(body.ollama).to.have.property('status'); pm.expect(body.ollama).to.have.property('model_available'); });
+    language: text/javascript
+order: 1000

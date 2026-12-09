@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: d5d7aefe-249b-40da-8e6d-87ce3dbcb894
+
+cloudResources:
+  collections:
+    ../postman/collections/DIIAI-20 - Python API Connected to Ollama: e2e6c0ee-fb74-4711-a53f-f9e8dba4c63e
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

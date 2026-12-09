@@ -1,0 +1,4 @@
+$kind: collection
+description: Import this collection to test the status endpoint, local model generation, and blank-prompt validation. Set base_url to your API URL.
+variables:
+  base_url: http://127.0.0.1:8000
